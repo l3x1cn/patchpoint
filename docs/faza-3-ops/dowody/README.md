@@ -13,14 +13,14 @@ Pliki w tym katalogu dokumentują skanowanie, budowę i działanie obrazów oraz
 | [`smoke-stosu.txt`](smoke-stosu.txt) | `make stack-smoke > "$E/smoke-stosu.txt" 2>&1` | 29 kontroli `[OK]`, 0 `[BŁĄD]`: PoC z Fazy 2 w kontenerze API (22 × `[NAPRAWIONE]`), jeden proces uvicorn w obrazie API także przy `WEB_CONCURRENCY=4`, demo przez proxy, TLS i HSTS, WAF, 403 dla `/metrics/nginx`, ciasteczko `__Host-session`, `client_ip`, izolacja sieci, limit żądań; ostatnia linia `STACK SMOKE ZAKOŃCZONY POWODZENIEM` |
 | [`ansible-lint.txt`](ansible-lint.txt) | `make ansible-lint > "$E/ansible-lint.txt" 2>&1` | `ansible-lint` w profilu `production` bez naruszeń i `ansible-playbook --syntax-check` bez błędów; playbook nie był uruchamiany na serwerze |
 | [`triaz-skanow.md`](triaz-skanow.md) | zapisywany w zadaniach 3–9 | każde znalezisko skanerów z decyzją (naprawione, wyjątek) i podsumowania po kolejnych zadaniach |
-| [`ci.md`](ci.md) | zadanie 8: `gh run list`, `gh run view`, `gh api` dla przebiegów na GitHub Actions | przebieg potoku CI: zielony przebieg na `main` po scaleniu PR #3 (`success` w sześciu jobach, w tym `publish`), zielony przebieg na gałęzi delivery oraz przebiegi nieudane (błąd środowiska runnera, nowa podatność w bazie Trivy) z poprawkami |
+| [`ci.md`](ci.md) | zadanie 8: `gh run list`, `gh run view`, `gh api` dla przebiegów na GitHub Actions | przebieg potoku CI: zielony przebieg na `main` po scaleniu PR #3 (`success` w sześciu jobach, w tym `publish`), zielony przebieg na gałęzi delivery oraz przebiegi nieudane (błąd środowiska runnera, nowa podatność w bazie Trivy) z poprawkami; przebieg końcowy testów końcowych 46125192717 (`success`, `publish` `skipped`) |
 
 ## Środowisko
 
 | Parametr | Wartość |
 |---|---|
 | `date -Iseconds` | `2026-11-28` (odświeżenie wszystkich plików z wyjątkiem `ci.md`, który dopisuje przebiegi z GitHub Actions) |
-| `git rev-parse --short HEAD` | `8fd2c1c` (commit z poprawkami zadań 7–9 i dokumentacją zadania 11); drzewo robocze było czyste, gdy uruchamiano polecenia, a później zmieniły się tylko pliki w `docs/` z wynikami tych poleceń; przebieg CI tego stanu nie istnieje, dopóki zmiany nie trafią na GitHub |
+| `git rev-parse --short HEAD` | `8fd2c1c` (commit z poprawkami zadań 7–9 i dokumentacją zadania 11); drzewo robocze było czyste, gdy uruchamiano polecenia, a później zmieniły się tylko pliki w `docs/` z wynikami tych poleceń; ten stan kodu (z commitem dokumentacji `476475d`) przeszedł CI w przebiegu 46125192717 ([`ci.md`](ci.md)) |
 | `uname -sr` | `Linux 7.3.4-arch1-2` |
 | `docker version --format '{{.Server.Version}}'` | `29.10.0` |
 | `docker compose version --short` | `5.8.0` |

@@ -1,0 +1,77 @@
+# OPS-18: CI on GitHub — 2026-11-28 (Task 13)
+# Branch: delivery/patchpoint-final-testing, head 476475d72b5d2491ed1bf57a395dd782950c1a4f
+# Repository: https://github.com/l3x1cn/patchpoint (public); gh logged in as l3x1cn
+# Convention: every block starts with "$ <command>" and ends with the real exit code of that command (for pipelines: that of the last command). The push and PR-creation outputs below are those of the original invocations; the remaining blocks were produced by running the command after the run had completed. Only the branch delivery/patchpoint-final-testing was pushed; main was not touched.
+
+$ git branch --show-current
+delivery/patchpoint-final-testing
+[exit code: 0]
+
+$ git push -u origin "$BRANCH"
+remote: 
+remote: Create a pull request for 'delivery/patchpoint-final-testing' on GitHub by visiting:        
+remote:      https://github.com/l3x1cn/patchpoint/pull/new/delivery/patchpoint-final-testing        
+remote: 
+To https://github.com/l3x1cn/patchpoint.git
+ * [new branch]      delivery/patchpoint-final-testing -> delivery/patchpoint-final-testing
+branch 'delivery/patchpoint-final-testing' set up to track 'origin/delivery/patchpoint-final-testing'.
+[exit code: 0]
+# The first push succeeded; gh auth setup-git and the retry were not needed.
+
+$ gh pr create --draft --base main --head "$BRANCH" --title "Testy końcowe i poprawki po ocenie prowadzącego" --body-file "$RUN/pr-body.md"
+https://github.com/l3x1cn/patchpoint/pull/14
+[exit code: 0]
+# $RUN is a private mktemp -d outside the repository (removed at the end). pr-body.md: the list from git log --format='- %s' origin/main..HEAD (13 commits), the path of the test plan, and the path of the report with a note that the report is added by a later local commit and is not yet on the branch.
+
+$ gh pr view delivery/patchpoint-final-testing --json url,number,isDraft,state,baseRefName,headRefName,headRefOid
+{"baseRefName":"main","headRefName":"delivery/patchpoint-final-testing","headRefOid":"476475d72b5d2491ed1bf57a395dd782950c1a4f","isDraft":true,"number":14,"state":"OPEN","url":"https://github.com/l3x1cn/patchpoint/pull/14"}
+[exit code: 0]
+
+$ git rev-parse HEAD
+476475d72b5d2491ed1bf57a395dd782950c1a4f
+[exit code: 0]
+
+# Wait loop: gh run list --branch "$BRANCH" --event pull_request --json databaseId,headSha,status,conclusion, polled every 30 s (limit 40 min) until the run for SHA had status completed. Poll log (local time, databaseId, status, conclusion):
+09:18:28 (no run yet)
+09:18:59 46125192717 in_progress
+09:19:29 46125192717 in_progress
+09:20:00 46125192717 in_progress
+09:20:31 46125192717 completed success
+[exit code: 0]
+
+$ gh run list --branch delivery/patchpoint-final-testing --event pull_request --json databaseId,headSha,status,conclusion
+[{"conclusion":"success","databaseId":46125192717,"headSha":"476475d72b5d2491ed1bf57a395dd782950c1a4f","status":"completed"}]
+[exit code: 0]
+
+$ gh run view 46125192717 --json conclusion,createdAt,headSha,event,jobs
+{"conclusion":"success","createdAt":"2026-11-28T08:18:27Z","event":"pull_request","headSha":"476475d72b5d2491ed1bf57a395dd782950c1a4f","jobs":[{"completedAt":"2026-11-28T08:18:57Z","conclusion":"success","databaseId":140918133105,"name":"ansible","startedAt":"2026-11-28T08:18:31Z","status":"completed","steps":[{"completedAt":"2026-11-28T08:18:34Z","conclusion":"success","name":"Set up job","number":1,"startedAt":"2026-11-28T08:18:32Z","status":"completed"},{"completedAt":"2026-11-28T08:18:39Z","conclusion":"success","name":"Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1","number":2,"startedAt":"2026-11-28T08:18:34Z","status":"completed"},{"completedAt":"2026-11-28T08:18:40Z","conclusion":"success","name":"Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2","number":3,"startedAt":"2026-11-28T08:18:39Z","status":"completed"},{"completedAt":"2026-11-28T08:18:54Z","conclusion":"success","name":"ansible-lint i syntax-check","number":4,"startedAt":"2026-11-28T08:18:40Z","status":"completed"},{"completedAt":"2026-11-28T08:18:54Z","conclusion":"success","name":"Post Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2","number":7,"startedAt":"2026-11-28T08:18:54Z","status":"completed"},{"completedAt":"2026-11-28T08:18:54Z","conclusion":"success","name":"Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1","number":8,"startedAt":"2026-11-28T08:18:54Z","status":"completed"},{"completedAt":"2026-11-28T08:18:54Z","conclusion":"success","name":"Complete job","number":9,"startedAt":"2026-11-28T08:18:54Z","status":"completed"}],"url":"https://github.com/l3x1cn/patchpoint/actions/runs/46125192717/job/140918133105"},{"completedAt":"2026-11-28T08:18:59Z","conclusion":"success","databaseId":140918133263,"name":"trivy-fs","startedAt":"2026-11-28T08:18:31Z","status":"completed","steps":[{"completedAt":"2026-11-28T08:18:34Z","conclusion":"success","name":"Set up job","number":1,"startedAt":"2026-11-28T08:18:32Z","status":"completed"},{"completedAt":"2026-11-28T08:18:38Z","conclusion":"success","name":"Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1","number":2,"startedAt":"2026-11-28T08:18:34Z","status":"completed"},{"completedAt":"2026-11-28T08:18:55Z","conclusion":"success","name":"Bramka Trivy (repozytorium)","number":3,"startedAt":"2026-11-28T08:18:38Z","status":"completed"},{"completedAt":"2026-11-28T08:18:57Z","conclusion":"success","name":"Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9","number":4,"startedAt":"2026-11-28T08:18:55Z","status":"completed"},{"completedAt":"2026-11-28T08:18:57Z","conclusion":"success","name":"Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1","number":8,"startedAt":"2026-11-28T08:18:57Z","status":"completed"},{"completedAt":"2026-11-28T08:18:57Z","conclusion":"success","name":"Complete job","number":9,"startedAt":"2026-11-28T08:18:57Z","status":"completed"}],"url":"https://github.com/l3x1cn/patchpoint/actions/runs/46125192717/job/140918133263"},{"completedAt":"2026-11-28T08:19:07Z","conclusion":"success","databaseId":140918133287,"name":"quality","startedAt":"2026-11-28T08:18:31Z","status":"completed","steps":[{"completedAt":"2026-11-28T08:18:34Z","conclusion":"success","name":"Set up job","number":1,"startedAt":"2026-11-28T08:18:32Z","status":"completed"},{"completedAt":"2026-11-28T08:18:37Z","conclusion":"success","name":"Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1","number":2,"startedAt":"2026-11-28T08:18:34Z","status":"completed"},{"completedAt":"2026-11-28T08:18:39Z","conclusion":"success","name":"Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2","number":3,"startedAt":"2026-11-28T08:18:37Z","status":"completed"},{"completedAt":"2026-11-28T08:18:40Z","conclusion":"success","name":"Lint (ruff z regułami S)","number":4,"startedAt":"2026-11-28T08:18:39Z","status":"completed"},{"completedAt":"2026-11-28T08:18:43Z","conclusion":"success","name":"Typy (mypy --strict)","number":5,"startedAt":"2026-11-28T08:18:40Z","status":"completed"},{"completedAt":"2026-11-28T08:19:02Z","conclusion":"success","name":"Testy z pokryciem","number":6,"startedAt":"2026-11-28T08:18:43Z","status":"completed"},{"completedAt":"2026-11-28T08:19:05Z","conclusion":"success","name":"Post Run astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2","number":11,"startedAt":"2026-11-28T08:19:02Z","status":"completed"},{"completedAt":"2026-11-28T08:19:05Z","conclusion":"success","name":"Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1","number":12,"startedAt":"2026-11-28T08:19:05Z","status":"completed"},{"completedAt":"2026-11-28T08:19:05Z","conclusion":"success","name":"Complete job","number":13,"startedAt":"2026-11-28T08:19:05Z","status":"completed"}],"url":"https://github.com/l3x1cn/patchpoint/actions/runs/46125192717/job/140918133287"},{"completedAt":"2026-11-28T08:18:40Z","conclusion":"success","databaseId":140918133341,"name":"scripts","startedAt":"2026-11-28T08:18:31Z","status":"completed","steps":[{"completedAt":"2026-11-28T08:18:32Z","conclusion":"success","name":"Set up job","number":1,"startedAt":"2026-11-28T08:18:32Z","status":"completed"},{"completedAt":"2026-11-28T08:18:34Z","conclusion":"success","name":"Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1","number":2,"startedAt":"2026-11-28T08:18:32Z","status":"completed"},{"completedAt":"2026-11-28T08:18:36Z","conclusion":"success","name":"ShellCheck","number":3,"startedAt":"2026-11-28T08:18:34Z","status":"completed"},{"completedAt":"2026-11-28T08:18:38Z","conclusion":"success","name":"actionlint","number":4,"startedAt":"2026-11-28T08:18:36Z","status":"completed"},{"completedAt":"2026-11-28T08:18:39Z","conclusion":"success","name":"Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1","number":8,"startedAt":"2026-11-28T08:18:38Z","status":"completed"},{"completedAt":"2026-11-28T08:18:39Z","conclusion":"success","name":"Complete job","number":9,"startedAt":"2026-11-28T08:18:39Z","status":"completed"}],"url":"https://github.com/l3x1cn/patchpoint/actions/runs/46125192717/job/140918133341"},{"completedAt":"2026-11-28T08:18:56Z","conclusion":"success","databaseId":140918133425,"name":"semgrep","startedAt":"2026-11-28T08:18:31Z","status":"completed","steps":[{"completedAt":"2026-11-28T08:18:33Z","conclusion":"success","name":"Set up job","number":1,"startedAt":"2026-11-28T08:18:31Z","status":"completed"},{"completedAt":"2026-11-28T08:18:38Z","conclusion":"success","name":"Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1","number":2,"startedAt":"2026-11-28T08:18:33Z","status":"completed"},{"completedAt":"2026-11-28T08:18:54Z","conclusion":"success","name":"Bramka Semgrep","number":3,"startedAt":"2026-11-28T08:18:38Z","status":"completed"},{"completedAt":"2026-11-28T08:18:55Z","conclusion":"success","name":"Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9","number":4,"startedAt":"2026-11-28T08:18:54Z","status":"completed"},{"completedAt":"2026-11-28T08:18:55Z","conclusion":"success","name":"Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1","number":8,"startedAt":"2026-11-28T08:18:55Z","status":"completed"},{"completedAt":"2026-11-28T08:18:55Z","conclusion":"success","name":"Complete job","number":9,"startedAt":"2026-11-28T08:18:55Z","status":"completed"}],"url":"https://github.com/l3x1cn/patchpoint/actions/runs/46125192717/job/140918133425"},{"completedAt":"2026-11-28T08:20:24Z","conclusion":"success","databaseId":140918292420,"name":"build","startedAt":"2026-11-28T08:19:10Z","status":"completed","steps":[{"completedAt":"2026-11-28T08:19:11Z","conclusion":"success","name":"Set up job","number":1,"startedAt":"2026-11-28T08:19:11Z","status":"completed"},{"completedAt":"2026-11-28T08:19:12Z","conclusion":"success","name":"Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1","number":2,"startedAt":"2026-11-28T08:19:11Z","status":"completed"},{"completedAt":"2026-11-28T08:19:12Z","conclusion":"success","name":"Znaczniki obrazów","number":3,"startedAt":"2026-11-28T08:19:12Z","status":"completed"},{"completedAt":"2026-11-28T08:19:30Z","conclusion":"success","name":"Budowa obrazów","number":4,"startedAt":"2026-11-28T08:19:12Z","status":"completed"},{"completedAt":"2026-11-28T08:19:54Z","conclusion":"success","name":"Bramka Trivy (obrazy)","number":5,"startedAt":"2026-11-28T08:19:30Z","status":"completed"},{"completedAt":"2026-11-28T08:20:10Z","conclusion":"success","name":"Smoke obrazów i stosu compose","number":6,"startedAt":"2026-11-28T08:19:54Z","status":"completed"},{"completedAt":"2026-11-28T08:20:12Z","conclusion":"success","name":"Eksport obrazów po bramkach","number":7,"startedAt":"2026-11-28T08:20:10Z","status":"completed"},{"completedAt":"2026-11-28T08:20:21Z","conclusion":"success","name":"Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9","number":8,"startedAt":"2026-11-28T08:20:12Z","status":"completed"},{"completedAt":"2026-11-28T08:20:22Z","conclusion":"success","name":"Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9","number":9,"startedAt":"2026-11-28T08:20:21Z","status":"completed"},{"completedAt":"2026-11-28T08:20:23Z","conclusion":"success","name":"Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1","number":18,"startedAt":"2026-11-28T08:20:22Z","status":"completed"},{"completedAt":"2026-11-28T08:20:23Z","conclusion":"success","name":"Complete job","number":19,"startedAt":"2026-11-28T08:20:23Z","status":"completed"}],"url":"https://github.com/l3x1cn/patchpoint/actions/runs/46125192717/job/140918292420"},{"completedAt":"2026-11-28T08:20:24Z","conclusion":"skipped","databaseId":140918602660,"name":"publish","startedAt":"2026-11-28T08:20:25Z","status":"completed","steps":[],"url":"https://github.com/l3x1cn/patchpoint/actions/runs/46125192717/job/140918602660"}]}
+[exit code: 0]
+
+$ gh run view 46125192717 --json jobs --jq '.jobs[] | [.name, .conclusion, .startedAt, .completedAt] | @tsv'
+ansible	success	2026-11-28T08:18:31Z	2026-11-28T08:18:57Z
+trivy-fs	success	2026-11-28T08:18:31Z	2026-11-28T08:18:59Z
+quality	success	2026-11-28T08:18:31Z	2026-11-28T08:19:07Z
+scripts	success	2026-11-28T08:18:31Z	2026-11-28T08:18:40Z
+semgrep	success	2026-11-28T08:18:31Z	2026-11-28T08:18:56Z
+build	success	2026-11-28T08:19:10Z	2026-11-28T08:20:24Z
+publish	skipped	2026-11-28T08:20:25Z	2026-11-28T08:20:24Z
+[exit code: 0]
+
+$ gh run view 46125192717 --json status,conclusion,createdAt,updatedAt,url --jq .
+{"conclusion":"success","createdAt":"2026-11-28T08:18:27Z","status":"completed","updatedAt":"2026-11-28T08:20:25Z","url":"https://github.com/l3x1cn/patchpoint/actions/runs/46125192717"}
+[exit code: 0]
+
+$ gh api repos/l3x1cn/patchpoint/actions/runs/46125192717/artifacts --jq '.artifacts[] | [.name, .size_in_bytes] | @tsv'
+trivy-fs	3508
+semgrep	113392
+images	102732378
+build-reports	80507
+[exit code: 0]
+
+# The run succeeded, so "gh run view <id> --log-failed | tail -n 80" was not run.
+
+## OPS-18 verdict: PASS
+- Run 46125192717 (https://github.com/l3x1cn/patchpoint/actions/runs/46125192717), event pull_request, head 476475d72b5d2491ed1bf57a395dd782950c1a4f, conclusion: success. Expected: success.
+- quality, semgrep, trivy-fs, ansible, scripts, build: success (6 of 6). Expected: success.
+- publish: skipped. Expected: skipped.
+- Artifacts: trivy-fs, semgrep, images, build-reports.
