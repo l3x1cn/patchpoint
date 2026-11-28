@@ -214,6 +214,8 @@ Konta powstają tylko przy `PATCHPOINT_SEED_DEMO_DATA=true`; hasło wszystkich k
 - [Raport z Fazy 3 (OPS) — Sekcja Ops raportu DevSecOps](docs/faza-3-ops/README.md)
 - [Raport Architektoniczny DevSecOps (Sekcje Sec i Ops)](docs/raport-devsecops.md)
 - [Dowody — Faza 3](docs/faza-3-ops/dowody/README.md)
+- [Plan testów końcowych](docs/testing/plans/2026-11-27-patchpoint-final-test-plan.md)
+- [Raport testów końcowych z weryfikacją uwag prowadzącego](docs/testing/reports/2026-11-27-patchpoint-final-report.md)
 - [Raport QA Fazy 1](docs/testing/reports/2026-11-16-patchpoint-helpdesk-mvp-report.md)
 - [Raport code review Fazy 1](docs/reviews/2026-11-16-delivery-faza-1-mvp.md)
 - [Plan implementacji Fazy 1](docs/plans/2026-11-15-faza-1-mvp.md)
