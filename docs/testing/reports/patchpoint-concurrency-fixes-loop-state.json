@@ -1,0 +1,190 @@
+{
+  "plan_sha256": "cbfe741960e36f33167434467408cdd509a34156a34af1087c892a65679e147a",
+  "plan_path": "docs/testing/plans/2026-11-28-patchpoint-concurrency-fixes-test-plan.md",
+  "report_file": "docs/testing/reports/2026-11-28-patchpoint-concurrency-fixes-report.md",
+  "topic": "patchpoint-concurrency-fixes",
+  "run_id": "a5e3ace9",
+  "baseline": {
+    "BE-01": "pass",
+    "BE-02": "pass",
+    "BE-03": "pass",
+    "BE-04": "pass",
+    "BE-05": "pass"
+  },
+  "current": {
+    "BE-01": "pass",
+    "BE-02": "pass",
+    "BE-03": "pass",
+    "BE-04": "pass",
+    "BE-05": "pass"
+  },
+  "assertions": {
+    "BE-01": {
+      "result": "PASS",
+      "observed_status": 401,
+      "crash": false,
+      "auth": false,
+      "refutation": null
+    },
+    "BE-01 (edge 1)": {
+      "result": "PASS",
+      "observed_status": 409,
+      "crash": false,
+      "auth": false,
+      "refutation": null
+    },
+    "BE-01 (edge 2)": {
+      "result": "PASS",
+      "observed_status": 201,
+      "crash": false,
+      "auth": false,
+      "refutation": null
+    },
+    "BE-02": {
+      "result": "PASS",
+      "observed_status": 200,
+      "crash": false,
+      "auth": false,
+      "refutation": null
+    },
+    "BE-02 (edge 1)": {
+      "result": "PASS",
+      "observed_status": 201,
+      "crash": false,
+      "auth": false,
+      "refutation": null
+    },
+    "BE-02 (edge 2)": {
+      "result": "PASS",
+      "observed_status": 200,
+      "crash": false,
+      "auth": false,
+      "refutation": null
+    },
+    "BE-03": {
+      "result": "PASS",
+      "observed_status": 429,
+      "crash": false,
+      "auth": false,
+      "refutation": null
+    },
+    "BE-03 (edge 1)": {
+      "result": "PASS",
+      "observed_status": 429,
+      "crash": false,
+      "auth": false,
+      "refutation": null
+    },
+    "BE-03 (edge 2)": {
+      "result": "PASS",
+      "observed_status": 200,
+      "crash": false,
+      "auth": false,
+      "refutation": null
+    },
+    "BE-04": {
+      "result": "PASS",
+      "observed_status": 201,
+      "crash": false,
+      "auth": false,
+      "refutation": null
+    },
+    "BE-04 (edge 1)": {
+      "result": "PASS",
+      "observed_status": 200,
+      "crash": false,
+      "auth": false,
+      "refutation": null
+    },
+    "BE-04 (edge 2)": {
+      "result": "PASS",
+      "observed_status": 409,
+      "crash": false,
+      "auth": false,
+      "refutation": null
+    },
+    "BE-05": {
+      "result": "PASS",
+      "observed_status": 429,
+      "crash": false,
+      "auth": false,
+      "refutation": null
+    },
+    "BE-05 (edge 1)": {
+      "result": "PASS",
+      "observed_status": 429,
+      "crash": false,
+      "auth": false,
+      "refutation": null
+    },
+    "BE-05 (edge 2)": {
+      "result": "PASS",
+      "observed_status": 429,
+      "crash": false,
+      "auth": false,
+      "refutation": null
+    }
+  },
+  "pre_loop_dirty": [
+    "backend/app/dependencies.py",
+    "backend/app/security.py",
+    "backend/tests/test_auth_concurrency.py",
+    "docs/faza-3-ops/README.md",
+    "docs/reviews/2026-11-28-delivery-patchpoint-final-testing.md",
+    "scripts/stack_smoke.sh"
+  ],
+  "pre_loop": {
+    "backend/app/dependencies.py": "83e95f3624fd2695c07387044a689d6d6f88874a32caf3f62e16cef697d25721",
+    "backend/app/security.py": "d37e2bc5675dacc9705b087d267786591f2653f00e9de98e263bc9cc95af143b",
+    "backend/tests/test_auth_concurrency.py": "8d693e73938c746b6f96da5604cc4f86258c6cd8ab66903889d5ce8135a2277c",
+    "docs/faza-3-ops/README.md": "9fbc3d36fbde9dc78a9e62934c8eaedcad0f543f9cfca7ffdc095cdff2c5add3",
+    "docs/reviews/2026-11-28-delivery-patchpoint-final-testing.md": "14b1cf1aa45840ddef0bb21ddfaee0425bdebbc6258f0997918fe81685bc6db1",
+    "scripts/stack_smoke.sh": "270494af94f1d52ac87a1a6a8f7488ac4625eb61f42a7743a322a3b16697b4e4"
+  },
+  "fix_touched_files": [],
+  "dispatch_count": 1,
+  "dispatches": {
+    "D001": {
+      "kind": "tester",
+      "section": "BE",
+      "phase": "baseline",
+      "scenarios": [
+        "BE-01",
+        "BE-02",
+        "BE-03",
+        "BE-04",
+        "BE-05"
+      ],
+      "edges": {
+        "BE-01": 2,
+        "BE-02": 2,
+        "BE-03": 2,
+        "BE-04": 2,
+        "BE-05": 2
+      },
+      "guarded": [],
+      "tag": "3acc12a7",
+      "iteration": null,
+      "ingested": true,
+      "time": 1795905181.4313183
+    }
+  },
+  "iteration": 0,
+  "open_iteration": null,
+  "loop_end": null,
+  "iterations": [],
+  "created": "2026-11-28",
+  "scenario_issues": {},
+  "issue_assertion": {},
+  "scenario_kind": {
+    "BE-01": "negative",
+    "BE-02": "feature",
+    "BE-03": "negative",
+    "BE-04": "feature",
+    "BE-05": "negative"
+  },
+  "scenario_reason": {},
+  "unverified_issues": [],
+  "need_info": {},
+  "auto_generated": true
+}

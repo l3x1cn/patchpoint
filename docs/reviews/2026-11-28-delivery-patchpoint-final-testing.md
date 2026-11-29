@@ -22,6 +22,7 @@ Scans that ran: trufflehog 3.99.9 and gitleaks (only false positives: KICS query
 ## Security
 
 ### [MEDIUM] SEC-001: The restore procedure stages the full user database in a predictable, world-readable /tmp directory
+**Status:** ✅ Fixed (2026-11-28)
 
 **ID:** SEC-001
 **Location:** `docs/faza-3-ops/README.md:277`
@@ -55,6 +56,7 @@ docker compose --project-directory /opt/patchpoint run --rm --no-deps -T --entry
 ## Performance
 
 ### [MEDIUM] PERF-001: Argon2 waiters hold threads of the shared AnyIO pool, so a burst of password requests stalls every endpoint
+**Status:** ✅ Fixed (2026-11-28)
 
 **ID:** PERF-001
 **Location:** `backend/app/security.py:18`
@@ -85,9 +87,15 @@ async def get_settings(request: Request) -> Settings:
 ## Documentation
 
 ### [MEDIUM] DOC-001: The CI/CD section omits the `scripts` job and says `build` waits for four jobs
+**Status:** ✅ Fixed (2026-11-28)
+**Decision:** A — In docs/faza-3-ops/README.md, inside the §8 mermaid block insert the line `trigger --> scripts["scripts: ShellCheck, actionlint"]` indented with two spaces directly after line 192 (`trigger --> ansible["ansible: ansible-lint, syntax-check"]`) and the line `scripts --> build` indented with two spaces directly after line 196 (`ansible --> build`); in the §8 jobs table insert the row ``| `scripts` | ShellCheck 0.11.0 (`make shellcheck`, śledzone skrypty `*.sh`), actionlint 1.7.7 (`make actionlint`, `.github/workflows/*.yml`), oba z obrazów przypiętych po digeście (`scripts/scan.sh`) | każda uwaga | — |`` directly after line 205 (the `ansible` row); and in line 206 replace `(po czterech powyższych)` with `(po pięciu powyższych)`, leaving every other line unchanged. [user, 2026-11-28]
+**Verification-plan:** tool: Grep pattern="czterech powyższych" path=docs/faza-3-ops case=sensitive(default) gitignore=true(default) → (empty); tool: Grep pattern="^\| `[a-z-]+`" path=docs/faza-3-ops/README.md:199-215 case=sensitive(default) → exactly seven matched lines, 204-210, whose first cells are `quality`, `semgrep`, `trivy-fs`, `ansible`, `scripts`, `build`, `publish` in that order, the same job keys and order as .github/workflows/ci.yml:41, 62, 79, 96, 110, 122, 177; tool: Grep pattern="^  \w+ --> build" path=docs/faza-3-ops/README.md case=sensitive(default) → exactly five matched lines, 194-198, with source ids quality, semgrep, trivyfs, ansible, scripts, one for each entry of `needs` at .github/workflows/ci.yml:123; tool: Grep pattern="^  trigger --> " path=docs/faza-3-ops/README.md case=sensitive(default) → exactly four matched lines, 190-193, for semgrep, trivyfs, ansible and scripts; tool: Grep pattern="^\| `build` " path=docs/faza-3-ops/README.md case=sensitive(default) → exactly one matched line, 209, whose first cell is `build` (po pięciu powyższych); tool: Read path=docs/faza-3-ops/README.md:208 → the excerpt quoted from docs/faza-3-ops/README.md:208 is the `scripts` row naming ShellCheck 0.11.0 and actionlint 1.7.7, the tags pinned at scripts/scan.sh:22-23, with gate `każda uwaga` and artifacts `—` (soft)
+**Decision-pin:** block=2de83c3f680ce32df1a89c28ecbc10d2c2f4db1d475b64ae140463b96c47ae7b | docs/faza-3-ops/README.md=aff4481902d5711c4e58e8da7067837e9ce92070:edit | scripts/scan.sh=fda831a0009edd188687451729247ee074f99c84:ref | .github/workflows/*.yml=unpinnable:ref | *.sh=unpinnable:ref
+**Dispatch:** attempt 1 dispatched 2026-11-28
+**Verification:** advisory — 5 Grep checks (old wording absent, job rows 204-210, edges into build 194-198, trigger edges 190-193, build row 209) and 1 soft Read of docs/faza-3-ops/README.md:208 (scripts row excerpt, matches scripts/scan.sh:22-23 versions)
 
 **ID:** DOC-001
-**Location:** `docs/faza-3-ops/README.md:206`
+**Location:** `docs/faza-3-ops/README.md:189` (was: `docs/faza-3-ops/README.md:206`)
 **Category:** Documentation
 **Drift-class:** decision
 **Fix-policy:** needs-decision
@@ -102,6 +110,7 @@ Readers of the CI/CD deliverable do not see that the ShellCheck and actionlint g
 Add a `scripts` row (`make shellcheck`, `make actionlint`, images pinned by digest; gate: any finding fails the job), change "po czterech powyższych" to "po pięciu powyższych" and add `trigger --> scripts["scripts: ShellCheck, actionlint"]` and `scripts --> build` to the diagram. The wording of the new row is a judgment call.
 
 ### [LOW] DOC-002: The Phase 3 report says the evidence was collected with Docker 29.9.3
+**Status:** ✅ Fixed (2026-11-28)
 
 **ID:** DOC-002
 **Location:** `docs/faza-3-ops/README.md:51`
@@ -121,6 +130,7 @@ At `:51`, replace "Docker 29.9.3" with "Docker 29.10.0". Leave `docs/faza-3-ops/
 ## Maintainability
 
 ### [LOW] MAINT-001: The container name `patchpoint-smoke-workers` is repeated six times instead of kept in a variable
+**Status:** ✅ Fixed (2026-11-28)
 
 **ID:** MAINT-001
 **Location:** `scripts/stack_smoke.sh:43`

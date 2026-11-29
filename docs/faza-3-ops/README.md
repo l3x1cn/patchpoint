@@ -48,7 +48,7 @@ Obrazy i skanery są przypięte po digeście, akcje po pełnym SHA, a zależnoś
 | Python dla Ansible | 3.13 | `Makefile` (`ANSIBLE_PYTHON`), `deploy/ansible/tools/pyproject.toml` (`requires-python`) |
 | `community.docker` | 5.4.0 | `deploy/ansible/requirements.yml` |
 
-Środowisko, w którym zebrano dowody: Docker 29.9.3, Compose 5.8.0 (tabela w [`dowody/README.md`](dowody/README.md)). Runner CI `ubuntu-24.04` ma Docker 28.0.4 i Compose 2.38.2 (według opisu obrazu runnera sprawdzonego przy planowaniu).
+Środowisko, w którym zebrano dowody: Docker 29.10.0, Compose 5.8.0 (tabela w [`dowody/README.md`](dowody/README.md)). Runner CI `ubuntu-24.04` ma Docker 28.0.4 i Compose 2.38.2 (według opisu obrazu runnera sprawdzonego przy planowaniu).
 
 ## 4. Logiczna architektura sieci
 
@@ -190,10 +190,12 @@ flowchart LR
   trigger --> semgrep["semgrep: SAST"]
   trigger --> trivyfs["trivy-fs: zależności, sekrety, Dockerfile"]
   trigger --> ansible["ansible: ansible-lint, syntax-check"]
+  trigger --> scripts["scripts: ShellCheck, actionlint"]
   quality --> build["build: make images, Trivy obrazów, smoke stosu, docker save"]
   semgrep --> build
   trivyfs --> build
   ansible --> build
+  scripts --> build
   build --> publish["publish (tylko main): docker load, GHCR sha-7"]
 ```
 
@@ -203,7 +205,8 @@ flowchart LR
 | `semgrep` | Semgrep 1.185.0, zestawy `p/python`, `p/javascript`, `p/dockerfile`, `p/docker-compose`, `p/github-actions`, `p/owasp-top-ten` | każde znalezisko | `semgrep` (JSON i SARIF) |
 | `trivy-fs` | Trivy 0.76.2: podatności (`backend/uv.lock`), sekrety, konfiguracja Dockerfile | HIGH i CRITICAL (z poprawką) | `trivy-fs` (JSON i SARIF) |
 | `ansible` | ansible-lint 26.11.0 w profilu `production`, `ansible-playbook --syntax-check` (ansible-core 2.19.15) | naruszenie reguł lub błąd składni | — |
-| `build` (po czterech powyższych) | `make images`, `make trivy-images`, `make stack-smoke`, `docker save` | HIGH i CRITICAL z poprawką w obu obrazach; każda kontrola smoke | `images` (archiwa obrazów, retencja 1 dzień), `build-reports` (Trivy obrazów, wynik smoke) |
+| `scripts` | ShellCheck 0.11.0 (`make shellcheck`, śledzone skrypty `*.sh`), actionlint 1.7.7 (`make actionlint`, `.github/workflows/*.yml`), oba z obrazów przypiętych po digeście (`scripts/scan.sh`) | każda uwaga | — |
+| `build` (po pięciu powyższych) | `make images`, `make trivy-images`, `make stack-smoke`, `docker save` | HIGH i CRITICAL z poprawką w obu obrazach; każda kontrola smoke | `images` (archiwa obrazów, retencja 1 dzień), `build-reports` (Trivy obrazów, wynik smoke) |
 | `publish` (tylko push na `main`) | `docker load`, `docker push` do GHCR | ten sam obraz, który przeszedł bramki | — |
 
 - **Łańcuch dostaw.** Akcje są przypięte po pełnym SHA z komentarzem wersji; skanery działają z obrazów przypiętych po digeście (`scripts/scan.sh`), bez `aquasecurity/trivy-action` i `setup-trivy`, bo w marcu 2026 nadpisano ich tagi (CVE-2026-33634). Uprawnienia: `contents: read` dla całego potoku, `packages: write` tylko w jobie `publish`, `persist-credentials: false` przy checkoutach. Wartości z kontekstów GitHuba trafiają do poleceń wyłącznie przez `env`. Domyślna powłoka kroków to `bash` (z `pipefail`), żeby `| tee` nie ukrywał błędu smoke. Dependabot sprawdza co tydzień akcje, zależności `uv` z `backend/` i obrazy Dockerfile; cooldown 7 dni opóźnia świeże wydania. Nie sprawdzono, czy Dependabot poprawnie obsługuje `uv.lock` z uv 0.13 i podbija digesty obrazów.
@@ -269,15 +272,14 @@ docker compose --project-directory /opt/patchpoint exec -T api python -c "import
 
 Kopię przechowuj poza serwerem. Polecenie `PRAGMA journal_mode = DELETE` jest potrzebne, bo kopia dziedziczy tryb WAL bazy źródłowej, a plik w trybie WAL nie otwiera się tylko do odczytu z niezapisywalnego katalogu.
 
-Odtworzenie z kopii (procedurę sprawdzono lokalnie w scenariuszu OPS-10 [raportu testów końcowych](../testing/reports/2026-11-27-patchpoint-final-report.md)). Wolumen jest usuwany, żeby obok odtworzonego pliku nie zostały pliki dziennika bieżącej bazy (`-journal`, `-wal`, `-shm`):
+Odtworzenie z kopii (procedurę sprawdzono lokalnie w scenariuszu OPS-10 [raportu testów końcowych](../testing/reports/2026-11-27-patchpoint-final-report.md)). Wolumen jest usuwany, żeby obok odtworzonego pliku nie zostały pliki dziennika bieżącej bazy (`-journal`, `-wal`, `-shm`). Plik kopii trafia do nowego wolumenu przez standardowe wejście jednorazowego kontenera (`< plik`), więc nie powstaje jego kopia pośrednia na hoście (w `/tmp` kopię mógłby odczytać lub podmienić inny lokalny użytkownik). Tryb `xb` przerywa polecenie, gdy `/data/patchpoint.db` już istnieje, a plik należy do użytkownika API (UID 10001) z trybem 0644:
 
 ```bash
 docker compose --project-directory /opt/patchpoint down
 docker volume rm patchpoint_api-data
-install -d -m 0755 /tmp/patchpoint-restore
-install -m 0644 ./patchpoint-RRRR-MM-DD.db /tmp/patchpoint-restore/patchpoint.db
-docker compose --project-directory /opt/patchpoint run --rm --no-deps -T -v /tmp/patchpoint-restore:/restore:ro --entrypoint python api -c "import shutil; shutil.copyfile('/restore/patchpoint.db', '/data/patchpoint.db')"
-rm -rf /tmp/patchpoint-restore
+docker compose --project-directory /opt/patchpoint run --rm --no-deps -T --entrypoint python api \
+  -c "import shutil, sys; f = open('/data/patchpoint.db', 'xb'); shutil.copyfileobj(sys.stdin.buffer, f); f.close()" \
+  < ./patchpoint-RRRR-MM-DD.db
 docker compose --project-directory /opt/patchpoint up -d --wait --wait-timeout 180
 ```
 
