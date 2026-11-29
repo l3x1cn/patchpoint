@@ -11,7 +11,9 @@ PASSWORD_MAX_LENGTH: Final = 128
 
 # The default argon2-cffi PasswordHasher uses 64 MiB per call, so 4 concurrent calls take 256 MiB,
 # below the API's `mem_limit: 1g` in compose.yaml. Further requests wait in their own worker
-# thread, not in the event loop.
+# thread, not in the event loop. Those waiting threads still occupy tokens of the shared AnyIO
+# thread pool (40 by default), so a burst of password requests can exhaust it. That is why
+# dependencies that do not hash must stay `async def` and never need a pool token.
 PASSWORD_HASH_CONCURRENCY: Final = 4
 
 _password_hasher: Final = PasswordHasher()
