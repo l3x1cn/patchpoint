@@ -13,7 +13,7 @@ from app.schemas import Role, UserResponse
 from app.sessions import SessionRejectedError, authenticate_session
 
 
-def get_settings(request: Request) -> Settings:
+async def get_settings(request: Request) -> Settings:
     settings: Settings = request.app.state.settings
     return settings
 
