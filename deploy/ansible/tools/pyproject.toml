@@ -7,5 +7,5 @@ description = "Zablokowane narzędzia Ansible (ansible-core i ansible-lint) dla 
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "ansible-core==2.19.15",
-    "ansible-lint==26.11.0",
+    "ansible-lint==26.11.1",
 ]
