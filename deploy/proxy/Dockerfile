@@ -4,7 +4,7 @@
 # Kontekst to katalog główny repozytorium; plik kontekstu: deploy/proxy/Dockerfile.dockerignore.
 #   make images  (docker build -f deploy/proxy/Dockerfile -t patchpoint-proxy:local .)
 
-FROM owasp/modsecurity-crs:4.30.0-nginx-alpine-202611271111@sha256:e473af8dcd3ef1ecb9ad61622c0a1dc82a61b3db7844fdd500de228244e0e25f AS ui
+FROM owasp/modsecurity-crs:4-nginx-alpine-202611300311@sha256:1c939a520bdcbd39c1f4ea3f2ef2b7c17963131a5725c252ec09bacaab995c92 AS ui
 USER root
 WORKDIR /ui
 # Pliki w repozytorium mogą mieć tryb 0600; użytkownik nginx (UID 101) musi móc je czytać.
@@ -17,7 +17,7 @@ RUN sed -i 's|^const API_BASE_URL = "http://patchpoint.localhost:8000";$|const A
     && grep -qF "connect-src 'self';" index.html \
     && ! grep -qF 'patchpoint.localhost:8000' app.js index.html
 
-FROM owasp/modsecurity-crs:4.30.0-nginx-alpine-202611271111@sha256:e473af8dcd3ef1ecb9ad61622c0a1dc82a61b3db7844fdd500de228244e0e25f
+FROM owasp/modsecurity-crs:4-nginx-alpine-202611300311@sha256:1c939a520bdcbd39c1f4ea3f2ef2b7c17963131a5725c252ec09bacaab995c92
 # Wartości domyślne (produkcyjne); compose.yaml nadpisuje te zależne od środowiska.
 # SSL_OCSP_STAPLING=off: certyfikat deweloperski nie ma adresu OCSP; dla Let's Encrypt ustawienie jest
 # bezpieczne niezależnie od tego, czy certyfikat ma adres OCSP.
